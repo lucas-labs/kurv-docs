@@ -1,45 +1,63 @@
 ---
-import HeaderLink from "./HeaderLink.astro";
-import { SITE_TITLE } from "../consts";
-import Logo from "./Logo.astro";
+import HeaderLink from './HeaderLink.astro';
+import { SITE_TITLE } from '../consts';
+import Logo from './Logo.astro';
 
 type Props = {
   prev?: {
     slug: string;
     title: string;
     shortTitle?: string;
-  },
+  };
   next?: {
     slug: string;
     title: string;
     shortTitle?: string;
-  },
+  };
   logoSize?: 'small' | 'large';
 };
 
-const { prev, next, logoSize = 'large'  } = Astro.props;
+const { prev, next, logoSize = 'large' } = Astro.props;
+
+console.log(prev, next);
 ---
 
-<header class="bg-light/50 dark:bg-dark/80 z-10 backdrop-blur-lg" class:list={[{
-  'py-2': logoSize === 'small',
-  'py-4': logoSize === 'large',
-  'sticky top-0': logoSize === 'small',
-}]}>
-  <div 
-    class="flex items-center justify-center"
-  >
-    {prev ?
-      <HeaderLink href={`/${prev?.slug}`} title={prev?.shortTitle} type="prev" />
-      : next ? <HeaderLink href={'/'} title={'Home'} type="prev" /> : <div class="flex-1"/>
+<header
+  class="bg-light/50 dark:bg-dark/80 z-10 backdrop-blur-lg"
+  class:list={[
+    {
+      'py-2': logoSize === 'small',
+      'py-4': logoSize === 'large',
+      'sticky top-0': logoSize === 'small'
+    }
+  ]}
+>
+  <div class="flex items-center justify-center">
+    {
+      prev ? (
+        <HeaderLink href={`/${prev?.slug}`} title={prev?.shortTitle} type="prev" />
+      ) : next ? (
+        <HeaderLink href={'/'} title={'Home'} type="prev" />
+      ) : (
+        <div class="flex-1" />
+      )
     }
     <h1>
       <a href="/" transition:name="logo">
-        <Logo class:list={{
-          'h-9': logoSize === 'small',
-          'w-full ': logoSize === 'large',
-        }}/>
+        <Logo
+          class:list={{
+            'h-9': logoSize === 'small',
+            'w-full': logoSize === 'large'
+          }}
+        />
       </a>
     </h1>
-    <HeaderLink href={`/${next?.slug}`} title={next?.shortTitle} type="next" />
+    {
+      next ? (
+        <HeaderLink href={`/${next?.slug}`} title={next?.shortTitle} type="next" />
+      ) : (
+        <div class="flex-1" />
+      )
+    }
   </div>
 </header>

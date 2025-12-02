@@ -1,12 +1,12 @@
 ---
-import type { CollectionEntry } from "astro:content";
-import Body from "./Body.astro";
-import Html from "./Html.astro";
+import type { CollectionEntry } from 'astro:content';
+import Body from './Body.astro';
+import Html from './Html.astro';
 
 type Props = {
-	current: CollectionEntry<'doc'>,
-	next: CollectionEntry<'doc'>,
-	prev: CollectionEntry<'doc'>,
+  current: CollectionEntry<'doc'>;
+  next: CollectionEntry<'doc'>;
+  prev: CollectionEntry<'doc'>;
 };
 
 const { current, prev, next } = Astro.props;
@@ -18,7 +18,7 @@ const { title, description } = current.data;
   <Body prev={prev} next={next}>
     <article class="flex flex-col items-center">
       <div
-        class="prose [&>*]:text-pretty lg:prose-xl w-full md:w-auto max-w-[70ch] prose-zinc dark:prose-invert transition-[font-size] duration-500"
+        class="prose lg:prose-xl prose-zinc dark:prose-invert w-full max-w-[70ch] transition-[font-size] duration-500 *:text-pretty md:w-auto"
       >
         <div class="title">
           <h1 transition:name={`article-title-${current.slug}`}>{title}</h1>

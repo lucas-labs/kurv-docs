@@ -1,20 +1,19 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
-import vercel from '@astrojs/vercel/serverless';
-import tailwind from "@astrojs/tailwind";
-
+import tailwindcss from '@tailwindcss/vite';
+import vercel from '@astrojs/vercel';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://kurv.lucode.ar',
-  output: "hybrid",
+  site: 'https://kurv.lucode.dev',
+  integrations: [mdx(), sitemap()],
   adapter: vercel({
     webAnalytics: {
-      enabled: true,
-    },
+      enabled: true
+    }
   }),
-  integrations: [mdx(), sitemap(), tailwind({
-    applyBaseStyles: false,
-  })]
+  vite: {
+    plugins: [tailwindcss()]
+  }
 });
