@@ -1,31 +1,39 @@
 ---
-import type { CollectionEntry } from "astro:content";
-import Header from "../components/Header.astro";
+import type { CollectionEntry } from 'astro:content';
+import Header from '../components/Header.astro';
 
 type Props = {
-	next?: CollectionEntry<'doc'>,
-	prev?: CollectionEntry<'doc'>,
-  isIndex?: boolean,
+  next?: CollectionEntry<'doc'>;
+  prev?: CollectionEntry<'doc'>;
+  isIndex?: boolean;
 };
 
-const {prev, next, isIndex = false} = Astro.props;
+const { prev, next, isIndex = false } = Astro.props;
 
-const prevLink = prev ? {
-  slug: prev.slug,
-  title: prev.data.title,
-  shortTitle: prev.data['short-title'],
-} : undefined;
+const prevLink = prev
+  ? {
+      slug: prev.slug,
+      title: prev.data.title,
+      shortTitle: prev.data['short-title']
+    }
+  : undefined;
 
-const nextLink = next ? {
-  slug: next.slug,
-  title: next.data.title,
-  shortTitle: next.data['short-title'],
-} : undefined;
-
+const nextLink = next
+  ? {
+      slug: next.slug,
+      title: next.data.title,
+      shortTitle: next.data['short-title']
+    }
+  : undefined;
 ---
 
-<body class="px-4 transition-colors">
-  <Header prev={prevLink} next={nextLink} logoSize={isIndex ? 'large' : 'small'}/>
+<body
+  class:list={[
+    'px-4 transition-colors lg:text-xl',
+    'bg-light dark:bg-dark text-dark dark:text-light'
+  ]}
+>
+  <Header prev={prevLink} next={nextLink} logoSize={isIndex ? 'large' : 'small'} />
   <main class="flex flex-col pt-12 pb-4">
     <slot />
   </main>

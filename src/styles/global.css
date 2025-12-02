@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@theme {
+  --color-dark: theme(color.zinc.950);
+  --color-light: theme(color.white);
+
+  --font-sans: 'Segoe UI', 'SF Pro Text', sans-serif;
+  --font-mono: 'Source Code Pro', Menlo, Consolas, 'SF Mono', monospace;
+  --font-serif: Georgia, Times, 'Times New Roman', serif;
+}
+
+@layer base {
+  h1 {
+    @apply font-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-bold;
+  }
+}
