@@ -45,6 +45,22 @@ const posts = (await getCollection('doc')).sort((a, b) => a.data.order - b.data.
               </li>
             ))
           }
+
+          <li
+            class="rounded-xl bg-zinc-50 px-6 py-5 transition-colors hover:bg-zinc-100 dark:bg-zinc-900/20 dark:hover:bg-zinc-900/40"
+          >
+            <a href="changelog">
+              <h1 transition:name={`article-title-changelog`} class="mb-2 text-2xl">
+                Changelog & Downloads
+              </h1>
+              <p
+                transition:name={`article-content-changelog`}
+                class="text-zinc-700 dark:text-zinc-400"
+              >
+                See the latest releases, updates, and download links for kurv.
+              </p>
+            </a>
+          </li>
         </ul>
       </section>
     </div>

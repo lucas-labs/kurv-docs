@@ -1,7 +1,12 @@
 ---
 import HeaderLink from './HeaderLink.astro';
-import { SITE_TITLE } from '../consts';
 import Logo from './Logo.astro';
+
+export type HeaderLinkData = {
+  slug: string;
+  title: string;
+  shortTitle?: string;
+};
 
 type Props = {
   prev?: {
@@ -18,8 +23,6 @@ type Props = {
 };
 
 const { prev, next, logoSize = 'large' } = Astro.props;
-
-console.log(prev, next);
 ---
 
 <header

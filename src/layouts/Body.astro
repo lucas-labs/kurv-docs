@@ -1,35 +1,40 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import Header from '../components/Header.astro';
+import Header, { type HeaderLinkData } from '../components/Header.astro';
 
 type Props = {
-  next?: CollectionEntry<'doc'>;
-  prev?: CollectionEntry<'doc'>;
+  next?: CollectionEntry<'doc'> | null | HeaderLinkData;
+  prev?: CollectionEntry<'doc'> | null | HeaderLinkData;
   isIndex?: boolean;
 };
 
 const { prev, next, isIndex = false } = Astro.props;
 
-const prevLink = prev
-  ? {
-      slug: prev.slug,
-      title: prev.data.title,
-      shortTitle: prev.data['short-title']
-    }
-  : undefined;
+const makeLink = (
+  data?: CollectionEntry<'doc'> | HeaderLinkData | null
+): HeaderLinkData | undefined => {
+  if (!data) {
+    return undefined;
+  }
 
-const nextLink = next
-  ? {
-      slug: next.slug,
-      title: next.data.title,
-      shortTitle: next.data['short-title']
-    }
-  : undefined;
+  if ('slug' in data && 'title' in data && 'shortTitle' in data) {
+    return data;
+  }
+
+  return {
+    slug: (data as CollectionEntry<'doc'>).slug,
+    title: (data as CollectionEntry<'doc'>).data.title,
+    shortTitle: (data as CollectionEntry<'doc'>).data['short-title']
+  };
+};
+
+const prevLink = makeLink(prev);
+const nextLink = makeLink(next);
 ---
 
 <body
   class:list={[
-    'px-4 transition-colors lg:text-xl',
+    'light px-4 transition-colors lg:text-xl',
     'bg-light dark:bg-dark text-dark dark:text-light'
   ]}
 >

@@ -1,0 +1,163 @@
+---
+import Calendar from '@/components/icons/Calendar.astro';
+import Download from '@/components/icons/Download.astro';
+import Windows from '@/components/icons/Windows.astro';
+import Linux from '@/components/icons/Linux.astro';
+import Link from '@/components/icons/Link.astro';
+import Body from '@/layouts/Body.astro';
+import Html from '@/layouts/Html.astro';
+import { getCollection, render } from 'astro:content';
+import { ArrowRight } from '@lucide/astro';
+
+export const prerender = false; // disable prerendering
+
+// get all changelogs (github releases from github api)
+const changelogs = await getCollection('releases');
+
+let contents = await Promise.all(changelogs.map((chg) => render(chg)));
+
+const description =
+  "Stay updated with the latest changes, improvements, and fixes in kurv. Explore our comprehensive changelog to see what's new in each release.";
+
+/** Format bytes to human readable size */
+function formatBytes(bytes: number): string {
+  if (bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+}
+
+function getPlatform(name: string): { Icon: any; platform: string } | null {
+  if (name.includes('windows') || name.endsWith('.exe') || name.endsWith('.msi')) {
+    return { Icon: Windows, platform: 'Windows' };
+  }
+  if (
+    name.includes('linux') ||
+    name.endsWith('.deb') ||
+    name.endsWith('.rpm') ||
+    name.includes('.tar.')
+  ) {
+    return { Icon: Linux, platform: 'Linux' };
+  }
+  return null;
+}
+---
+
+<Html title={`kurv » Changelog`} description={description}>
+  <Body
+    prev={{
+      title: 'Usage',
+      slug: 'usage',
+      shortTitle: 'Usage'
+    }}
+  >
+    <div class="flex flex-col items-center">
+      <div
+        class="prose lg:prose-xl prose-zinc dark:prose-invert w-full max-w-[70ch] transition-[font-size] duration-500 *:text-pretty md:w-auto"
+      >
+        <div class="title">
+          <h1 transition:name={`article-title-changelog`}>Changelog & Downloads</h1>
+        </div>
+
+        {
+          changelogs.map((entry, i) => {
+            const Content = contents[i].Content;
+            const { data: release } = entry;
+            const assets = release.assets || [];
+            const totalDownloads = assets.reduce((sum, a) => sum + a.download_count, 0);
+
+            return (
+              <article class="my-8 border-b border-b-zinc-300 pb-4 last:border-0 last:pb-0 dark:border-b-zinc-700">
+                <header class="mb-4">
+                  {/* Release title with link to GitHub */}
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="m-0!">
+                      <a
+                        href={release.html_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-4 font-bold no-underline underline-offset-8 hover:underline hover:[&>svg]:opacity-100"
+                      >
+                        {release.tag_name}
+                        <Link class="size-4 text-zinc-500 opacity-0 transition-opacity" />
+                      </a>
+                    </h2>
+                  </div>
+
+                  {/* Release metadata */}
+                  <div class="mt-4 flex flex-wrap items-center gap-3 text-sm text-zinc-500 dark:text-zinc-400">
+                    {/* Published date */}
+                    {release.published_at && (
+                      <span class="flex items-center gap-1.5">
+                        <Calendar class="size-4" />
+                        {new Date(release.published_at).toLocaleDateString('en-US', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric'
+                        })}
+                      </span>
+                    )}
+
+                    {/* Total downloads */}
+                    {totalDownloads > 0 && (
+                      <span class="flex items-center gap-1.5">
+                        <Download class="size-4" />
+                        {totalDownloads.toLocaleString()} downloads
+                      </span>
+                    )}
+
+                    {/* Pre-release badge */}
+                    {release.prerelease && (
+                      <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-sm font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
+                        Pre-release
+                      </span>
+                    )}
+                  </div>
+                </header>
+
+                <div>
+                  <h3>Download</h3>
+
+                  <div class="grid gap-2">
+                    {assets.map((asset) => {
+                      const platform = getPlatform(asset.name);
+                      return (
+                        platform && (
+                          <a
+                            href={asset.browser_download_url}
+                            class="group flex items-center justify-between rounded-xl px-4 py-3 no-underline transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-900"
+                          >
+                            <div class="flex items-center gap-4 lg:gap-6">
+                              <platform.Icon class="size-4 text-zinc-600 lg:size-8 dark:text-zinc-400" />
+                              <div>
+                                <div class="font-medium text-zinc-900 group-hover:text-zinc-700 dark:text-zinc-100 dark:group-hover:text-white">
+                                  {asset.name}
+                                </div>
+                                <div class="text-sm text-zinc-500 dark:text-zinc-400">
+                                  {platform.platform} • {formatBytes(asset.size)}
+                                </div>
+                              </div>
+                            </div>
+                            <div class="flex items-center gap-3 text-sm text-zinc-500 dark:text-zinc-400">
+                              <ArrowRight class="size-4 transition-transform group-hover:translate-x-0.5 lg:size-6" />
+                            </div>
+                          </a>
+                        )
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Release body/notes */}
+                <div class="release-body">
+                  <Content />
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </Body>
+</Html>

@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'svg'>;
+
+const props = Astro.props;
+---
+
+<svg viewBox="0 0 32 32" aria-hidden="true" {...props}>
+  <path class="fill-current" d="M0,0H14V14H0ZM14,32H0V18H14ZM32,0V14H18V0Zm0,32H18V18H32Z"></path>
+</svg>
