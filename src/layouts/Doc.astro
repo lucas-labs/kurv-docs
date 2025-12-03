@@ -2,15 +2,15 @@
 import type { CollectionEntry } from 'astro:content';
 import Body from './Body.astro';
 import Html from './Html.astro';
+import type { HeaderLinkData } from '@/components/Header.astro';
 
 type Props = {
   current: CollectionEntry<'doc'>;
-  next: CollectionEntry<'doc'>;
-  prev: CollectionEntry<'doc'>;
+  next?: CollectionEntry<'doc'> | HeaderLinkData | null;
+  prev?: CollectionEntry<'doc'> | HeaderLinkData | null;
 };
 
 const { current, prev, next } = Astro.props;
-
 const { title, description } = current.data;
 ---
 

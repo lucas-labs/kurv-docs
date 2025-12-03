@@ -1,6 +1,7 @@
 ---
 import { type CollectionEntry, getCollection } from 'astro:content';
 import Doc from '../layouts/Doc.astro';
+import type { HeaderLinkData } from '@/components/Header.astro';
 
 export async function getStaticPaths() {
   const docs = (await getCollection('doc')).sort((a, b) => a.data.order - b.data.order);
@@ -9,7 +10,16 @@ export async function getStaticPaths() {
     params: { slug: doc.slug },
     props: {
       current: doc,
-      next: docs[i + 1] || null,
+
+      // if it's the latest, link next to /changelog, otherwise link to the next doc
+      next:
+        i === docs.length - 1
+          ? ({
+              title: 'Changelog',
+              slug: 'changelog',
+              shortTitle: 'Changelog'
+            } satisfies HeaderLinkData)
+          : docs[i + 1],
       prev: docs[i - 1] || null
     }
   }));
@@ -17,8 +27,8 @@ export async function getStaticPaths() {
 
 type Props = {
   current: CollectionEntry<'doc'>;
-  next: CollectionEntry<'doc'>;
-  prev: CollectionEntry<'doc'>;
+  next?: CollectionEntry<'doc'> | HeaderLinkData | null;
+  prev?: CollectionEntry<'doc'> | HeaderLinkData | null;
 };
 
 const doc = Astro.props;
